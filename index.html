@@ -1,0 +1,115 @@
+﻿<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ThuThu - Webtoon Combiner</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- SortableJS for drag and drop -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js" defer></script>
+    <!-- JSZip for bundling multiple output files -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+    <link rel="icon" type="image/svg+xml" href="assets/icons/app-icon.svg">
+    <link rel="shortcut icon" href="assets/icons/app-icon.svg">
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="min-h-screen flex flex-col pb-28">
+
+    <!-- Header -->
+    <header class="bg-[#fef08a] brutal-border brutal-shadow m-4 p-4 rounded-xl flex items-center justify-between sticky top-4 z-10">
+        <div class="flex items-center gap-3">
+            <img src="assets/icons/app-icon.svg" alt="ThuThu app icon" class="w-11 h-11 shrink-0">
+            <h1 class="text-3xl font-black tracking-tight uppercase">ThuThu</h1>
+        </div>
+        <span class="bg-black text-white px-3 py-1 rounded-full text-xs font-bold tracking-widest">WEBTOON</span>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 px-4 space-y-6">
+
+        <!-- Controls Section -->
+        <section class="brutal-card p-5 bg-[#cffafe] flex flex-col gap-4">
+            <!-- Upload Button -->
+            <label class="brutal-btn bg-[#a7f3d0] text-black w-full py-4 rounded-xl flex items-center justify-center gap-2 cursor-pointer text-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                ပုံတင်ရန် (Upload Images)
+                <input type="file" id="file-input" multiple accept="image/*" class="hidden">
+            </label>
+
+            <!-- Number of Images per split -->
+            <div class="flex items-center justify-between bg-white brutal-border p-3 rounded-xl brutal-shadow">
+                <label for="split-count" class="font-bold text-sm leading-tight max-w-[60%]">ဖိုင်တစ်ခုမှာ ပါမယ့်ပုံ အရေအတွက်<br><span class="text-xs text-gray-500 font-normal">(Images per output)</span></label>
+                <div class="flex items-center gap-2">
+                    <button onclick="changeSplitCount(-1)" class="brutal-btn bg-red-400 w-8 h-8 rounded-full flex items-center justify-center text-white">-</button>
+                    <input type="number" id="split-count" value="10" min="1" max="200" class="w-12 text-center font-black text-xl bg-transparent outline-none">
+                    <button onclick="changeSplitCount(1)" class="brutal-btn bg-green-400 w-8 h-8 rounded-full flex items-center justify-center text-white">+</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Image List Section -->
+        <section>
+            <div class="flex justify-between items-end mb-3 px-1">
+                <h2 class="font-black text-xl">Uploaded Images</h2>
+                <button onclick="clearAll()" id="clear-btn" class="hidden font-bold bg-red-500 text-white px-3 py-1 rounded-lg text-sm brutal-border shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:shadow-none active:translate-x-[2px] active:translate-y-[2px]">Clear All</button>
+            </div>
+            
+            <ul id="image-list" class="space-y-3 pb-4">
+                <!-- Empty State -->
+                <li id="empty-state" class="brutal-card p-8 text-center text-gray-500 font-bold border-dashed border-4 border-gray-400 bg-white/50 shadow-none">
+                    No images uploaded yet.<br>Click "ပုံတင်ရန်" to start.
+                </li>
+            </ul>
+        </section>
+
+        <!-- Results Section (Hidden by default) -->
+        <section id="results-section" class="hidden flex-col gap-4 pt-6 border-t-4 border-black border-dashed">
+            <div class="flex items-center gap-3 mb-2">
+                <h2 class="text-2xl font-black bg-[#fef08a] px-4 py-2 brutal-border brutal-shadow inline-block">Results</h2>
+                <span class="text-sm font-bold text-gray-700">Ready to download!</span>
+            </div>
+            
+            <div id="results-container" class="space-y-6">
+                <!-- Generated preview cards will be injected here -->
+            </div>
+
+            <button id="download-zip-btn" onclick="downloadAllZip()" class="brutal-btn bg-[#a7f3d0] text-black w-full py-4 rounded-xl text-xl flex items-center justify-center gap-2 mt-4 mb-10">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download All (ZIP)
+            </button>
+        </section>
+    </main>
+
+    <!-- Sticky Bottom Action Button -->
+    <div class="fixed bottom-0 left-0 w-full p-4 bg-gradient-to-t from-[#fce7f3] via-[#fce7f3] to-transparent z-20 pointer-events-none">
+        <button id="combine-btn" onclick="combineImages()" class="brutal-btn bg-[#f9a8d4] text-black w-full py-4 rounded-xl text-xl flex items-center justify-center gap-2 pointer-events-auto">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            ပုံဆက်မယ် (Combine)
+        </button>
+    </div>
+
+    <!-- Message Box Overlay -->
+    <div id="message-box" class="fixed inset-0 bg-black/60 z-[60] hidden items-center justify-center p-4 backdrop-blur-sm">
+        <div class="brutal-card p-6 bg-white max-w-sm w-full text-center">
+            <h3 class="text-xl font-black mb-2 text-red-500">Oops!</h3>
+            <p id="message-text" class="font-bold mb-6 text-gray-700"></p>
+            <button onclick="closeMessage()" class="brutal-btn bg-[#fef08a] w-full py-3 rounded-lg">OK</button>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="fixed inset-0 bg-black/85 z-50 hidden flex-col items-center justify-center p-6 text-white text-center backdrop-blur-sm">
+        <div class="animate-spin mb-6">
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#fef08a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/></svg>
+        </div>
+        <h2 class="text-3xl font-black mb-2">ပုံဆက်နေပါတယ်...</h2>
+        <p class="text-lg text-gray-300">Processing images. Please wait.</p>
+        <p id="loading-progress" class="text-sm font-bold text-[#fef08a] mt-4">0%</p>
+    </div>
+    <script src="assets/js/app.js" defer></script>
+</body>
+</html>
+
+
+

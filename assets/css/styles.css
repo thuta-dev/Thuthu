@@ -1,0 +1,63 @@
+/* Neobrutalism custom styles */
+body {
+    background-color: #fce7f3;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.brutal-border {
+    border: 3px solid #000;
+}
+
+.brutal-shadow {
+    box-shadow: 4px 4px 0 0 #000;
+}
+
+.brutal-card {
+    background-color: #fff;
+    border: 3px solid #000;
+    box-shadow: 4px 4px 0 0 #000;
+    border-radius: 12px;
+}
+
+.brutal-btn {
+    border: 3px solid #000;
+    box-shadow: 4px 4px 0 0 #000;
+    transition: all 0.1s ease-in-out;
+    font-weight: bold;
+}
+
+.brutal-btn:active {
+    box-shadow: 0 0 0 0 #000;
+    transform: translate(4px, 4px);
+}
+
+.sortable-ghost {
+    opacity: 0.4;
+    background-color: #fef08a;
+}
+
+.sortable-drag {
+    cursor: grabbing !important;
+}
+
+.drag-handle {
+    cursor: grab;
+}
+
+.drag-handle:active {
+    cursor: grabbing;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #000;
+    border-radius: 4px;
+}
